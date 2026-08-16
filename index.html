@@ -1,0 +1,309 @@
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Shelmith</title>
+    <style>
+        /* Midnight dark background for intense neon contrast */
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: #050505;
+            color: #00ff66; /* Terminal green for boot */
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+
+        /* Boot screen styling */
+        #boot-screen {
+            width: 100%;
+            white-space: pre-wrap;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        /* Main love message screen (hidden during boot) */
+        #main-content {
+            display: none; 
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: opacity 1.5s ease; /* Smooth transition out */
+        }
+
+        /* Text block container */
+        .message-container {
+            text-align: center;
+            max-width: 90%;
+            z-index: 10;
+            margin-bottom: 40px;
+        }
+
+        /* Intense, color-changing neon text styling */
+        .love-text {
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 1.6;
+            animation: textGlow 10s linear infinite;
+        }
+
+        /* Container to stack all hearts perfectly */
+        .heart-wrapper {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Heart shape blueprint - slowed down to 6 seconds per cycle */
+        .heart {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background-color: #ff0055;
+            transform: rotate(-45deg) scale(0);
+            animation: growAndSpin 6s linear infinite;
+            opacity: 0;
+        }
+
+        .heart::before {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background-color: inherit;
+            border-radius: 50%;
+            top: -30px;
+            left: 0;
+        }
+
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background-color: inherit;
+            border-radius: 50%;
+            top: 0;
+            left: 30px;
+        }
+
+        /* Staggered starting times for the hearts */
+        .h1 { animation-delay: 0s; }
+        .h2 { animation-delay: 1.5s; }
+        .h3 { animation-delay: 3s; }
+        .h4 { animation-delay: 4.5s; }
+
+        /* Master animation for hearts: spin, scale up, shift neon colors */
+        @keyframes growAndSpin {
+            0% {
+                transform: rotate(-45deg) scale(0);
+                background-color: #ff0055;
+                filter: drop-shadow(0 0 20px #ff0055);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            50% {
+                background-color: #aa00ff;
+                filter: drop-shadow(0 0 40px #aa00ff);
+            }
+            90% { opacity: 1; }
+            100% {
+                transform: rotate(315deg) scale(3.5);
+                background-color: #00f0ff;
+                filter: drop-shadow(0 0 60px #00f0ff);
+                opacity: 0;
+            }
+        }
+
+        /* Text color cycling animation to match the hearts */
+        @keyframes textGlow {
+            0%, 100% {
+                color: #ff0055;
+                text-shadow: 0 0 15px #ff0055, 0 0 30px #ff0055;
+            }
+            33% {
+                color: #aa00ff;
+                text-shadow: 0 0 15px #aa00ff, 0 0 30px #aa00ff;
+            }
+            66% {
+                color: #00f0ff;
+                text-shadow: 0 0 15px #00f0ff, 0 0 30px #00f0ff;
+            }
+        }
+
+        /* NEW: Animal Closing Screen styling */
+        #animal-screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        .animal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        /* Large glowing emojis that sway gently */
+        .animal-icon {
+            font-size: 65px;
+            text-align: center;
+            animation: sway 3s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 15px #ff0055);
+        }
+
+        /* Give different animals different glow hues and speeds */
+        .a1 { animation-delay: 0s; filter: drop-shadow(0 0 20px #ff00ff); }
+        .a2 { animation-delay: 0.5s; filter: drop-shadow(0 0 20px #00ffff); }
+        .a3 { animation-delay: 1s; filter: drop-shadow(0 0 20px #ffff00); }
+        .a4 { animation-delay: 1.5s; filter: drop-shadow(0 0 20px #ff3300); }
+
+        .closing-text {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 15px #00ffff;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        @keyframes sway {
+            0% { transform: translateY(0) rotate(-5deg); }
+            100% { transform: translateY(-15px) rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STAGE 1: Boot Up Screen -->
+    <div id="boot-screen"></div>
+
+    <!-- STAGE 2: App Screen (Hearts + Your Message) -->
+    <div id="main-content">
+        <div class="message-container">
+            <span id="typed-message" class="love-text"></span>
+        </div>
+
+        <div class="heart-wrapper">
+            <div class="heart h1"></div>
+            <div class="heart h2"></div>
+            <div class="heart h3"></div>
+            <div class="heart h4"></div>
+        </div>
+    </div>
+
+    <!-- STAGE 3: Final Animal Outro Screen (Triggers at 40s mark) -->
+    <div id="animal-screen">
+        <div class="animal-grid">
+            <div class="animal-icon a1">🐱</div>
+            <div class="animal-icon a2">🐶</div>
+            <div class="animal-icon a3">🐰</div>
+            <div class="animal-icon a4">🐻</div>
+        </div>
+        <div class="closing-text">Always here for you 💜</div>
+    </div>
+
+    <script>
+        const bootLines = [
+            "INITIALIZING TERMUX CORE LOADER v4.2.1...",
+            "LOADING MODULES: kernel.sys, gfx_driver.css...",
+            "CONNECTING TO HEART_SERVER [PORT 143]... SUCCESS",
+            "DECRYPTION KEY FOUND: 'SHEL_MITH_UNCONDITIONAL'",
+            "MEMORIZING ALL PAST ERRORS... CLEARING CACHE...",
+            "PREPARING APOLOGY SCHEDULER...",
+            "BOOT COMPLETE. LAUNCHING EMOTION_UI..."
+        ];
+
+        const loveMessage = "hey 👋 shelmith hope you are fine if I've ever done something wrong for you am sorry and asking for forgiveness I love you from deep down my heart 💜❤️";
+
+        const bootScreen = document.getElementById('boot-screen');
+        const mainContent = document.getElementById('main-content');
+        const animalScreen = document.getElementById('animal-screen');
+        const typedMessageSpan = document.getElementById('typed-message');
+
+        let lineIndex = 0;
+
+        function printBootLogs() {
+            if (lineIndex < bootLines.length) {
+                bootScreen.innerHTML += bootLines[lineIndex] + "\n";
+                lineIndex++;
+                setTimeout(printBootLogs, 450);
+            } else {
+                setTimeout(() => {
+                    bootScreen.style.display = 'none';
+                    document.body.style.justifyContent = 'center';
+                    document.body.style.alignItems = 'center';
+                    mainContent.style.display = 'flex';
+                    typeLoveLetter();
+                    // Start the 40-second master countdown as soon as the love letter reveals
+                    startMasterTimer();
+                }, 800);
+            }
+        }
+
+        let charIndex = 0;
+        function typeLoveLetter() {
+            if (charIndex < loveMessage.length) {
+                const char = loveMessage.codePointAt(charIndex);
+                const charStr = String.fromCodePoint(char);
+                typedMessageSpan.innerHTML += charStr;
+                charIndex += charStr.length;
+                setTimeout(typeLoveLetter, 110); // SLOWED DOWN typing speed (was 70)
+            }
+        }
+
+        // Master function to manage the 40-second ending sequence
+        function startMasterTimer() {
+            setTimeout(() => {
+                // Step A: Fade out the love text and rotating hearts
+                mainContent.style.opacity = '0';
+                
+                setTimeout(() => {
+                    // Step B: Swap out the layers
+                    mainContent.style.display = 'none';
+                    animalScreen.style.display = 'flex';
+                    
+                    // Step C: Fade in the neon animal family gently
+                    setTimeout(() => {
+                        animalScreen.style.opacity = '1';
+                    }, 50);
+                }, 1500); // Wait for fade-out to complete
+                
+            }, 30000); // Hits exactly 30 seconds after letter begins
+        }
+
+        window.onload = printBootLogs;
+    </script>
+</body>
+</html>
