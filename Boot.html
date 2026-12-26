@@ -1,0 +1,1033 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05080d">
+
+<style>
+:root {
+  --bg:#05080d;
+  --panel:#0b121d;
+  --cyan:#00e5ff;
+  --green:#38ef9c;
+  --yellow:#ffc857;
+  --red:#ff5252;
+  --muted:#71869b;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:#d9e8f5;
+  font-family:Consolas,"Courier New",monospace;
+  overflow:hidden;
+}
+
+button {
+  font-family:inherit;
+  cursor:pointer;
+}
+
+.screen {
+  height:100dvh;
+  width:100%;
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  background:
+    radial-gradient(ellipse at 50% 30%,#10243a 0%,#05080d 75%);
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  border-bottom:1px solid #203448;
+  padding:12px 4px;
+  color:var(--cyan);
+  font-size:11px;
+}
+
+.brand {
+  text-align:center;
+  margin:20px 0;
+}
+
+.brand h1 {
+  font-size:34px;
+  letter-spacing:9px;
+  color:var(--cyan);
+  margin:0;
+  text-shadow:0 0 20px #00cfff;
+}
+
+.brand p {
+  font-size:10px;
+  letter-spacing:3px;
+  color:var(--muted);
+}
+
+.panel {
+  background:rgba(5,12,21,.92);
+  border:1px solid #1b3a50;
+  border-radius:5px;
+  padding:16px;
+  box-shadow:0 0 25px #001c30;
+}
+
+.hidden {display:none!important}
+
+.menu-title {
+  color:var(--cyan);
+  font-size:12px;
+  margin-bottom:15px;
+}
+
+.menu-option {
+  padding:12px;
+  margin:6px 0;
+  border:1px solid transparent;
+  color:#9cb1c4;
+  font-size:12px;
+}
+
+.menu-option.active {
+  background:#10283a;
+  color:var(--cyan);
+  border-color:#00a9cc;
+  box-shadow:inset 3px 0 var(--cyan);
+}
+
+.menu-option small {
+  display:block;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.menu-hint {
+  color:#71869b;
+  font-size:10px;
+  margin-top:18px;
+}
+
+.diagnostics {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:12px;
+}
+
+.metric {
+  background:#0b1725;
+  border:1px solid #193249;
+  padding:10px 5px;
+  text-align:center;
+}
+
+.metric strong {
+  display:block;
+  color:var(--cyan);
+  font-size:15px;
+}
+
+.metric span {
+  color:var(--muted);
+  font-size:9px;
+}
+
+.terminal {
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  background:#030609;
+  border:1px solid #19364b;
+  padding:12px;
+  font-size:11px;
+  line-height:1.6;
+  box-shadow:inset 0 0 20px #000;
+}
+
+.log {
+  animation:appear .2s ease;
+  overflow-wrap:anywhere;
+}
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(4px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+.ok {color:var(--green)}
+.info {color:var(--cyan)}
+.warn {color:var(--yellow)}
+.fail {color:var(--red)}
+.dim {color:#647b90}
+
+.progress-area {
+  padding:15px 0 5px;
+}
+
+.progress-head {
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  color:var(--cyan);
+  margin-bottom:9px;
+  gap:10px;
+}
+
+.track {
+  background:#142333;
+  height:7px;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.fill {
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#0077ff,#00e5ff);
+  box-shadow:0 0 15px var(--cyan);
+  transition:width .35s;
+}
+
+.controls {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:12px;
+}
+
+.btn {
+  background:#0b1b2b;
+  border:1px solid #17617c;
+  color:var(--cyan);
+  padding:11px 18px;
+  font-size:11px;
+}
+
+.btn:hover {
+  background:#12354a;
+}
+
+.btn:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+.footer {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  color:#536d83;
+  font-size:9px;
+  padding-top:13px;
+}
+
+.ready {
+  text-align:center;
+  padding:20px 5px;
+  color:var(--green);
+}
+
+.ready h2 {
+  font-size:25px;
+  text-shadow:0 0 20px var(--green);
+}
+
+.ready p {
+  font-size:11px;
+  color:#9cb1c4;
+}
+
+@media(max-width:600px) {
+  .screen {padding:9px}
+  .brand h1 {font-size:26px;letter-spacing:6px}
+  .brand {margin:15px 0}
+  .terminal {font-size:10px}
+  .diagnostics {grid-template-columns:repeat(2,1fr)}
+  .menu-option {padding:10px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="screen">
+
+  <header class="topbar">
+    <span>ARTEX BOOT MANAGER v2.0</span>
+    <span id="clock">UEFI INITIALIZATION</span>
+  </header>
+
+  <div class="brand">
+    <h1>ARTEX OS</h1>
+    <p>ADVANCED INTELLIGENT OPERATING SYSTEM</p>
+  </div>
+
+  <!-- BOOT MENU -->
+
+  <section class="panel" id="bootMenu">
+
+    <div class="menu-title">
+      ARTEX OS BOOT OPTIONS
+    </div>
+
+    <div class="menu-option active" data-mode="normal">
+      ▶ ARTEX OS — Normal Boot
+      <small>Start the standard operating environment</small>
+    </div>
+
+    <div class="menu-option" data-mode="recovery">
+      ARTEX OS — Recovery Mode
+      <small>Start recovery and system repair checks</small>
+    </div>
+
+    <div class="menu-option" data-mode="diagnostics">
+      ARTEX OS — System Diagnostics
+      <small>Run hardware and service diagnostics</small>
+    </div>
+
+    <div class="menu-option" data-mode="safe">
+      ARTEX OS — Safe Mode
+      <small>Start with a minimal service profile</small>
+    </div>
+
+    <div class="menu-hint">
+      Use ↑ / ↓ to select · ENTER to boot
+      <br><br>
+      Automatic startup in <span id="countdown">10</span> seconds
+    </div>
+
+    <div class="controls">
+      <button class="btn" onclick="startBoot()">START SYSTEM</button>
+    </div>
+
+  </section>
+
+  <!-- SYSTEM BOOT -->
+
+  <section id="bootPanel" class="hidden" style="
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+  ">
+
+    <div class="diagnostics">
+      <div class="metric">
+        <strong id="cpu">---</strong>
+        <span>PROCESSOR</span>
+      </div>
+
+      <div class="metric">
+        <strong id="ram">---</strong>
+        <span>MEMORY</span>
+      </div>
+
+      <div class="metric">
+        <strong id="storage">---</strong>
+        <span>STORAGE</span>
+      </div>
+
+      <div class="metric">
+        <strong id="network">---</strong>
+        <span>NETWORK</span>
+      </div>
+    </div>
+
+    <div class="terminal" id="terminal">
+      <div class="log info">
+        ARTEX KERNEL INITIALIZATION
+      </div>
+    </div>
+
+    <div class="progress-area">
+      <div class="progress-head">
+        <span id="stage">Initializing system...</span>
+        <span id="percent">0%</span>
+      </div>
+
+      <div class="track">
+        <div class="fill" id="progress"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="skipBtn" onclick="skipBoot()">
+        SKIP ANIMATION
+      </button>
+
+      <button class="btn" onclick="restart()">
+        RESTART
+      </button>
+    </div>
+
+  </section>
+
+  <footer class="footer">
+    <span>ARTEX SYSTEMS</span>
+    <span id="bootMode">BOOT: STANDBY</span>
+    <span>BUILD 2.0.0</span>
+  </footer>
+
+</div>
+
+<script>
+
+/* =================================
+   CONFIGURATION
+================================= */
+
+// Change this to the actual desktop route
+// of your ARTEX OS Flask application.
+
+const DESKTOP_URL = "/desktop";
+
+// Set to false if you do not want automatic
+// redirection after successful boot.
+
+const AUTO_ENTER_DESKTOP = false;
+
+// Boot menu countdown
+const COUNTDOWN_SECONDS = 10;
+
+// Simulated boot delay
+const BOOT_DELAY = 380;
+
+
+/* =================================
+   SYSTEM STATE
+================================= */
+
+let selected = 0;
+let countdown = COUNTDOWN_SECONDS;
+let booting = false;
+let finished = false;
+let timer = null;
+let menuTimer = null;
+let index = 0;
+
+const options = [
+  "normal",
+  "recovery",
+  "diagnostics",
+  "safe"
+];
+
+
+/* =================================
+   BOOT SEQUENCE
+================================= */
+
+const normalSequence = [
+
+["info","[ INFO ] ARTEX boot manager loaded"],
+
+["ok","[ OK ] UEFI firmware initialization complete"],
+
+["ok","[ OK ] Boot configuration validated"],
+
+["info","[ INFO ] Detecting processor architecture..."],
+
+["ok","[ OK ] CPU architecture detected"],
+
+["ok","[ OK ] Memory subsystem initialized"],
+
+["info","[ INFO ] Enumerating system devices..."],
+
+["ok","[ OK ] Hardware enumeration complete"],
+
+["info","[ INFO ] Loading ARTEX kernel image..."],
+
+["ok","[ OK ] Kernel image loaded"],
+
+["ok","[ OK ] Initial RAM filesystem initialized"],
+
+["info","[ INFO ] Loading system drivers..."],
+
+["ok","[ OK ] Storage driver initialized"],
+
+["ok","[ OK ] USB subsystem initialized"],
+
+["ok","[ OK ] Display subsystem initialized"],
+
+["ok","[ OK ] Input devices initialized"],
+
+["info","[ INFO ] Mounting system filesystem..."],
+
+["ok","[ OK ] Root filesystem mounted"],
+
+["ok","[ OK ] Application filesystem mounted"],
+
+["info","[ INFO ] Checking system integrity..."],
+
+["ok","[ OK ] System configuration verified"],
+
+["ok","[ OK ] Runtime environment initialized"],
+
+["info","[ INFO ] Initializing network manager..."],
+
+["ok","[ OK ] Network service initialized"],
+
+["info","[ INFO ] Starting system services..."],
+
+["ok","[ OK ] Logging service started"],
+
+["ok","[ OK ] Process manager initialized"],
+
+["ok","[ OK ] Database service check completed"],
+
+["ok","[ OK ] System monitor initialized"],
+
+["ok","[ OK ] Background services initialized"],
+
+["info","[ INFO ] Loading ARTEX desktop environment..."],
+
+["ok","[ OK ] Desktop resources loaded"],
+
+["ok","[ OK ] User interface initialized"],
+
+["ok","[ OK ] Boot configuration finalized"],
+
+["info","[ INFO ] Preparing operating environment..."]
+
+];
+
+
+/* =================================
+   RECOVERY SEQUENCE
+================================= */
+
+const recoverySequence = [
+
+["info","[ INFO ] ARTEX recovery environment starting"],
+
+["ok","[ OK ] Recovery configuration loaded"],
+
+["ok","[ OK ] Recovery filesystem initialized"],
+
+["info","[ INFO ] Inspecting system configuration"],
+
+["ok","[ OK ] Configuration inspection complete"],
+
+["info","[ INFO ] Checking database integrity"],
+
+["ok","[ OK ] Database integrity check simulated"],
+
+["info","[ INFO ] Checking application resources"],
+
+["ok","[ OK ] Application resources inspected"],
+
+["ok","[ OK ] Recovery environment ready"]
+
+];
+
+
+/* =================================
+   DIAGNOSTIC SEQUENCE
+================================= */
+
+const diagnosticSequence = [
+
+["info","[ INFO ] Starting system diagnostics"],
+
+["ok","[ OK ] Processor status inspected"],
+
+["ok","[ OK ] Memory status inspected"],
+
+["ok","[ OK ] Storage subsystem inspected"],
+
+["ok","[ OK ] Network interface inspected"],
+
+["info","[ INFO ] Inspecting application services"],
+
+["ok","[ OK ] Runtime environment inspected"],
+
+["ok","[ OK ] System configuration inspected"],
+
+["ok","[ OK ] Diagnostic sequence complete"]
+
+];
+
+
+/* =================================
+   SAFE MODE SEQUENCE
+================================= */
+
+const safeSequence = [
+
+["info","[ INFO ] Starting ARTEX safe mode"],
+
+["ok","[ OK ] Minimal boot configuration loaded"],
+
+["ok","[ OK ] Core runtime initialized"],
+
+["ok","[ OK ] Essential drivers initialized"],
+
+["ok","[ OK ] Basic filesystem mounted"],
+
+["info","[ INFO ] Loading essential services"],
+
+["ok","[ OK ] Logging service started"],
+
+["ok","[ OK ] Core system monitor started"],
+
+["ok","[ OK ] Safe environment ready"]
+
+];
+
+
+/* =================================
+   MENU CONTROLS
+================================= */
+
+const menuItems = document.querySelectorAll(".menu-option");
+
+function updateMenu() {
+
+  menuItems.forEach((item,i) => {
+
+    item.classList.toggle(
+      "active",
+      i === selected
+    );
+
+    item.textContent =
+      (i === selected ? "▶ " : "  ") +
+      item.textContent.replace(/^▶ /,"").trim();
+
+  });
+
+}
+
+function moveSelection(direction) {
+
+  if(booting) return;
+
+  selected =
+    (selected + direction + options.length)
+    % options.length;
+
+  updateMenu();
+}
+
+document.addEventListener("keydown",e => {
+
+  if(booting) return;
+
+  if(e.key === "ArrowDown") {
+    e.preventDefault();
+    moveSelection(1);
+  }
+
+  if(e.key === "ArrowUp") {
+    e.preventDefault();
+    moveSelection(-1);
+  }
+
+  if(e.key === "Enter") {
+    startBoot();
+  }
+
+});
+
+menuItems.forEach((item,i) => {
+
+  item.addEventListener("click",() => {
+
+    if(booting) return;
+
+    selected = i;
+    updateMenu();
+    startBoot();
+
+  });
+
+});
+
+
+/* =================================
+   COUNTDOWN
+================================= */
+
+function startCountdown() {
+
+  menuTimer = setInterval(() => {
+
+    if(booting) {
+      clearInterval(menuTimer);
+      return;
+    }
+
+    countdown--;
+
+    document.getElementById("countdown")
+      .textContent = countdown;
+
+    if(countdown <= 0) {
+      clearInterval(menuTimer);
+      startBoot();
+    }
+
+  },1000);
+
+}
+
+
+/* =================================
+   SYSTEM METRICS
+================================= */
+
+function updateMetrics() {
+
+  // These are illustrative values,
+  // not actual hardware readings.
+
+  document.getElementById("cpu").textContent =
+    "ARM64";
+
+  document.getElementById("ram").textContent =
+    "READY";
+
+  document.getElementById("storage").textContent =
+    "READY";
+
+  document.getElementById("network").textContent =
+    "CHECK";
+}
+
+
+/* =================================
+   TERMINAL LOGGING
+================================= */
+
+function log(type,message) {
+
+  const terminal =
+    document.getElementById("terminal");
+
+  const line =
+    document.createElement("div");
+
+  line.className = "log " + type;
+
+  const time = new Date().toLocaleTimeString();
+
+  line.textContent =
+    "[" + time + "] " + message;
+
+  terminal.appendChild(line);
+
+  terminal.scrollTop =
+    terminal.scrollHeight;
+}
+
+
+/* =================================
+   START BOOT
+================================= */
+
+function startBoot() {
+
+  if(booting) return;
+
+  booting = true;
+
+  clearInterval(menuTimer);
+
+  document.getElementById("bootMenu")
+    .classList.add("hidden");
+
+  document.getElementById("bootPanel")
+    .classList.remove("hidden");
+
+  document.getElementById("bootMode")
+    .textContent =
+    "BOOT: " + options[selected].toUpperCase();
+
+  updateMetrics();
+
+  log("info",
+    "Selected boot profile: " +
+    options[selected].toUpperCase()
+  );
+
+  let sequence = normalSequence;
+
+  if(options[selected] === "recovery")
+    sequence = recoverySequence;
+
+  if(options[selected] === "diagnostics")
+    sequence = diagnosticSequence;
+
+  if(options[selected] === "safe")
+    sequence = safeSequence;
+
+  runSequence(sequence);
+}
+
+
+/* =================================
+   EXECUTE SEQUENCE
+================================= */
+
+function runSequence(sequence) {
+
+  if(index >= sequence.length) {
+
+    finishBoot();
+
+    return;
+  }
+
+  const [type,message] =
+    sequence[index];
+
+  log(type,message);
+
+  const value =
+    Math.round(
+      ((index + 1) / sequence.length) * 100
+    );
+
+  document.getElementById("progress")
+    .style.width = value + "%";
+
+  document.getElementById("percent")
+    .textContent = value + "%";
+
+  document.getElementById("stage")
+    .textContent =
+    message.replace(/\[[^\]]+\]\s*/,"");
+
+  index++;
+
+  timer = setTimeout(
+    () => runSequence(sequence),
+    BOOT_DELAY
+  );
+}
+
+
+/* =================================
+   SKIP BOOT ANIMATION
+================================= */
+
+function skipBoot() {
+
+  if(!booting || finished) return;
+
+  clearTimeout(timer);
+
+  const sequence =
+    options[selected] === "recovery"
+      ? recoverySequence
+      : options[selected] === "diagnostics"
+      ? diagnosticSequence
+      : options[selected] === "safe"
+      ? safeSequence
+      : normalSequence;
+
+  while(index < sequence.length) {
+
+    const [type,message] = sequence[index];
+
+    log(type,message);
+
+    index++;
+
+  }
+
+  document.getElementById("progress")
+    .style.width = "100%";
+
+  document.getElementById("percent")
+    .textContent = "100%";
+
+  finishBoot();
+}
+
+
+/* =================================
+   BOOT COMPLETE
+================================= */
+
+function finishBoot() {
+
+  if(finished) return;
+
+  finished = true;
+
+  document.getElementById("progress")
+    .style.width = "100%";
+
+  document.getElementById("percent")
+    .textContent = "100%";
+
+  document.getElementById("stage")
+    .textContent = "SYSTEM READY";
+
+  document.getElementById("skipBtn")
+    .disabled = true;
+
+  log("ok","[ OK ] ARTEX boot sequence completed");
+
+  log("ok","[ OK ] Operating environment ready");
+
+  const terminal =
+    document.getElementById("terminal");
+
+  const ready =
+    document.createElement("div");
+
+  ready.className = "ready";
+
+  const recovery =
+    options[selected] === "recovery";
+
+  const diagnostic =
+    options[selected] === "diagnostics";
+
+  const safe =
+    options[selected] === "safe";
+
+  ready.innerHTML = `
+    <h2>✓ SYSTEM READY</h2>
+
+    <p>
+      ARTEX OS initialization completed successfully.
+    </p>
+
+    <p>
+      PROFILE: ${options[selected].toUpperCase()}
+    </p>
+
+    <button class="btn" onclick="enterDesktop()">
+      ENTER ARTEX OS
+    </button>
+
+    <button class="btn" onclick="restart()">
+      RESTART SYSTEM
+    </button>
+  `;
+
+  terminal.appendChild(ready);
+
+  terminal.scrollTop = terminal.scrollHeight;
+
+  document.getElementById("bootMode")
+    .textContent = "BOOT: COMPLETE";
+
+  if(AUTO_ENTER_DESKTOP && !recovery && !diagnostic) {
+
+    setTimeout(enterDesktop,2500);
+
+  }
+}
+
+
+/* =================================
+   ENTER DESKTOP
+================================= */
+
+function enterDesktop() {
+
+  if(!finished) return;
+
+  // Navigate to the actual desktop.
+  // Change DESKTOP_URL above to match
+  // your Flask application's route.
+
+  window.location.href = DESKTOP_URL;
+
+}
+
+
+/* =================================
+   RESTART
+================================= */
+
+function restart() {
+
+  clearTimeout(timer);
+  clearInterval(menuTimer);
+
+  window.location.reload();
+
+}
+
+
+/* =================================
+   CLOCK
+================================= */
+
+function updateClock() {
+
+  document.getElementById("clock")
+    .textContent =
+    new Date().toLocaleTimeString();
+
+}
+
+setInterval(updateClock,1000);
+
+updateClock();
+
+startCountdown();
+
+</script>
+
+</body>
+</html>
+
+---
+
+Installation in your ARTEX OS project
+
+Your existing project uses Flask, so the eventual integration should look like this:
+
+ARTEX-OS/
+│
+├── app.py
+│
+├── templates/
+│   ├── boot.html
+│   └── desktop.html
+│
+├── static/
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+└── modules/
+    └── database/
+
+Important integration settings:
+
+1. Place "boot.html" in "templates/".
+2. Make sure the Flask application has a route that renders it.
+3. Set "DESKTOP_URL" to the actual desktop route.
+4. Keep "AUTO_ENTER_DESKTOP = false" until the transition is tested.
+
+The hardware readings and service messages in this version are simulated. The next integration stage will connect them to actual Flask system-monitor and database-status APIs rather than reporting simulated success.
+
+What I recommend for ARTEX OS v3
+
+The next stage should make this a genuine application startup interface:
+
+- Real CPU and RAM readings from your Flask backend.
+- Actual SQLite, MariaDB and PostgreSQL connection checks.
+- Real application service status.
+- Boot error detection and recovery screen.
+- Boot logs saved to "logs/system.log".
+- Automatic desktop launch only when essential services are ready.
+
+That will turn the boot animation into a proper startup and health-check system for ARTEX OS.
